@@ -1,0 +1,8 @@
+var e=e=>e.replace(/\\/g,`\\\\`).replace(/\n/g,`\\n`).replace(/[,;]/g,e=>`\\`+e),t=e=>e.toISOString().replace(/[-:]/g,``).replace(/\.\d{3}/,``),n=e=>e.slice(0,10).replace(/-/g,``),r=e=>e.match(/.{1,74}/g).join(`\r
+ `);function i(i,a,o=window.location.origin+window.location.pathname){let s=t(new Date),c=[`BEGIN:VCALENDAR`,`VERSION:2.0`,`PRODID:-//KaziTask//FR`,`CALSCALE:GREGORIAN`,`X-WR-CALNAME:KaziTask`];for(let t of i){if(!t.due_date||t.status===`done`)continue;let i=new Date(t.due_date+`T12:00:00`);i.setDate(i.getDate()+1),c.push(`BEGIN:VEVENT`,`UID:task-${t.id}@kazitask`,`DTSTAMP:${s}`,`DTSTART;VALUE=DATE:${n(t.due_date)}`,`DTEND;VALUE=DATE:${n(i.toISOString())}`,r(`SUMMARY:${e(`✓ `+t.title)}`),r(`DESCRIPTION:${e((t.description?t.description+`
+
+`:``)+`${o}#/projet/${t.project_id}?tache=${t.id}`)}`),`END:VEVENT`)}for(let n of a){let i=new Date(n.starts_at),a=new Date(i.getTime()+n.duration_minutes*6e4);c.push(`BEGIN:VEVENT`,`UID:meeting-${n.id}@kazitask`,`DTSTAMP:${s}`,`DTSTART:${t(i)}`,`DTEND:${t(a)}`,r(`SUMMARY:${e(n.title)}`),r(`DESCRIPTION:${e([n.agenda,n.online_url].filter(Boolean).join(`
+
+`))}`)),n.location&&c.push(r(`LOCATION:${e(n.location)}`)),n.online_url&&c.push(r(`URL:${n.online_url}`)),n.reminder_minutes&&c.push(`BEGIN:VALARM`,`ACTION:DISPLAY`,`DESCRIPTION:${e(n.title)}`,`TRIGGER:-PT${n.reminder_minutes}M`,`END:VALARM`),c.push(`END:VEVENT`)}return c.push(`END:VCALENDAR`),c.join(`\r
+`)+`\r
+`}function a(e,t,n){try{let r=document.createElement(`a`);return r.href=URL.createObjectURL(new Blob([t],{type:n})),r.download=e,document.body.appendChild(r),r.click(),r.remove(),window.setTimeout(()=>URL.revokeObjectURL(r.href),2e3),!0}catch{return!1}}export{a as n,i as t};
